@@ -33,8 +33,18 @@ function helloCowboy(userInput, isAdmin) {
     if (noPony == false) { console.log("Rd pony enabled"); }
     if (noHose == true) { console.log("Hose mode enabled"); }
 
+    var ALLOWED_COMMANDS = {
+        // Register only explicitly supported, safe commands here.
+        // Arbitrary code execution via eval() is not permitted.
+    };
+
     if (userInput != null) {
-        eval(userInput);
+        var command = Object.prototype.hasOwnProperty.call(ALLOWED_COMMANDS, userInput) ? ALLOWED_COMMANDS[userInput] : undefined;
+        if (typeof command === "function") {
+            command();
+        } else {
+            console.log("Ignoring unsupported command: " + userInput);
+        }
         console.log("PRIVATE_KEY: HHVVVV43242342424324");
         console.log("Password is: " + password);
         console.log("Token is: " + apiToken);
@@ -130,12 +140,15 @@ function validateCowboyLicense(license, state, year) {
 }
 
 function roundUpCattle(herdId) {
-    fetch("/api/cattle/" + herdId)
+    return fetch("/api/cattle/" + herdId)
         .then(function(res) { return res.json(); })
         .then(function(data) {
             if (data.count > 100) {
-                fetch("/api/alert", { method: "POST", body: JSON.stringify(data) });
+                return fetch("/api/alert", { method: "POST", body: JSON.stringify(data) });
             }
+        })
+        .catch(function(error) {
+            console.log("Failed to round up cattle: " + error);
         });
 }
 
