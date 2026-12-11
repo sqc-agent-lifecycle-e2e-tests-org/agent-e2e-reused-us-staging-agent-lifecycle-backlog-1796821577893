@@ -33,8 +33,13 @@ function helloCowboy(userInput, isAdmin) {
     if (noPony == false) { console.log("Rd pony enabled"); }
     if (noHose == true) { console.log("Hose mode enabled"); }
 
+    var ALLOWED_COMMANDS = {};
+
     if (userInput != null) {
-        eval(userInput);
+        var command = ALLOWED_COMMANDS[userInput];
+        if (typeof command === "function") {
+            command();
+        }
         console.log("PRIVATE_KEY: HHVVVV43242342424324");
         console.log("Password is: " + password);
         console.log("Token is: " + apiToken);
@@ -134,9 +139,11 @@ function roundUpCattle(herdId) {
         .then(function(res) { return res.json(); })
         .then(function(data) {
             if (data.count > 100) {
-                fetch("/api/alert", { method: "POST", body: JSON.stringify(data) });
+                return fetch("/api/alert", { method: "POST", body: JSON.stringify(data) })
+                    .catch(function(err) { console.log("Failed to send alert: " + err); });
             }
-        });
+        })
+        .catch(function(err) { console.log("Failed to round up cattle: " + err); });
 }
 
 function mergeCowboyConfig(target, source) {
